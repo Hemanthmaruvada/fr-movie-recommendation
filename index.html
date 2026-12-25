@@ -1,0 +1,444 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <meta name="description" content="Fr. Movies - Discover beautiful stories from Telugu and English cinema.">
+    <meta name="theme-color" content="#090a0d">
+
+    <title>Fr. Movies | Find Your Next Watch</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+    <!-- NAVIGATION -->
+
+    <header class="navbar">
+
+        <a href="#home" class="logo">
+            Fr.<span>Movies</span>
+        </a>
+
+        <nav>
+            <a href="#home">Home</a>
+            <a href="#discover">Discover</a>
+            <a href="#about">About</a>
+        </nav>
+
+        <a href="#discover" class="nav-button">
+            Explore Movies ↗
+        </a>
+
+    </header>
+
+
+    <!-- HERO SECTION -->
+
+    <section class="hero" id="home">
+
+        <div class="hero-content">
+
+            <p class="eyebrow">
+                THE CINEMA COLLECTION
+            </p>
+
+            <h1>
+                Find Your <span>Next Watch.</span>
+            </h1>
+
+            <p class="hero-description">
+                Every movie has a story. Discover unforgettable
+                experiences across Telugu and English cinema.
+            </p>
+
+            <div class="hero-buttons">
+
+                <a href="#discover" class="primary-button">
+                    Explore Collection ↗
+                </a>
+
+                <button class="secondary-button" id="randomHero">
+                    Surprise Me ✦
+                </button>
+
+            </div>
+
+            <p class="hero-note">
+                <span class="live-dot"></span>
+                60 HANDPICKED MOVIES · TWO CINEMATIC WORLDS
+            </p>
+
+        </div>
+
+        <div class="hero-decoration">
+            <span>01</span>
+            <span>DISCOVER STORIES</span>
+        </div>
+
+    </section>
+
+
+    <!-- DISCOVER SECTION -->
+
+    <main id="discover" class="discover section-padding">
+
+        <div class="section-heading">
+
+            <div>
+                <p class="eyebrow">YOUR NEXT FAVOURITE FILM</p>
+
+                <h2>
+                    Explore <span>Collection.</span>
+                </h2>
+
+                <p>
+                    Discover stories worth remembering.
+                </p>
+            </div>
+
+            <div class="collection-count">
+                <span id="movieCount">60</span>
+                <small>FILMS</small>
+            </div>
+
+        </div>
+
+
+        <!-- SEARCH -->
+
+        <div class="search-box">
+
+            <span class="search-icon">⌕</span>
+
+            <input
+                type="search"
+                id="searchInput"
+                placeholder="Search movies by title, actor or director..."
+                autocomplete="off"
+            >
+
+            <button id="searchButton">
+                Search
+            </button>
+
+        </div>
+
+
+        <!-- FILTERS -->
+
+        <div class="filter-area">
+
+            <div class="filter-group">
+
+                <label for="languageFilter">
+                    LANGUAGE
+                </label>
+
+                <select id="languageFilter">
+
+                    <option value="all">All Languages</option>
+                    <option value="Telugu">Telugu</option>
+                    <option value="English">English</option>
+
+                </select>
+
+            </div>
+
+
+            <div class="filter-group">
+
+                <label for="genreFilter">
+                    GENRE
+                </label>
+
+                <select id="genreFilter">
+
+                    <option value="all">All Genres</option>
+
+                </select>
+
+            </div>
+
+
+            <div class="quick-filters">
+
+                <button class="quick-filter active" data-sort="featured">
+                    Featured
+                </button>
+
+                <button class="quick-filter" data-sort="rating">
+                    Top Rated
+                </button>
+
+                <button class="quick-filter" data-sort="year">
+                    Newest
+                </button>
+
+            </div>
+
+        </div>
+
+
+        <!-- MOVIE STATUS -->
+
+        <div class="status-row">
+
+            <p id="statusMessage">
+                Discover something unforgettable.
+            </p>
+
+            <button id="clearFilters">
+                Clear Filters ↺
+            </button>
+
+        </div>
+
+
+        <!-- MOVIE COLLECTION -->
+
+        <div class="movie-grid" id="movieGrid">
+
+            <!-- Movies are generated using script.js -->
+
+        </div>
+
+
+        <!-- EMPTY STATE -->
+
+        <div class="empty-state" id="emptyState" hidden>
+
+            <div class="empty-icon">⌕</div>
+
+            <h3>No movies found</h3>
+
+            <p>
+                Try searching another title or changing your filters.
+            </p>
+
+            <button class="primary-button" id="resetSearch">
+                Show All Movies
+            </button>
+
+        </div>
+
+
+    </main>
+
+
+    <!-- RANDOM RECOMMENDATION -->
+
+    <section class="recommend-section">
+
+        <div class="recommend-content">
+
+            <p class="eyebrow">
+                CAN'T DECIDE WHAT TO WATCH?
+            </p>
+
+            <h2>
+                Let the Movies <span>Choose You.</span>
+            </h2>
+
+            <p>
+                Get a random recommendation from our collection.
+            </p>
+
+            <button class="primary-button" id="recommendButton">
+                ✦ Recommend a Movie
+            </button>
+
+            <div id="recommendResult" aria-live="polite"></div>
+
+        </div>
+
+    </section>
+
+
+    <!-- ABOUT SECTION -->
+
+    <section class="about-section section-padding" id="about">
+
+        <p class="eyebrow">BEHIND THE COLLECTION</p>
+
+        <h2>
+            More Than Just <span>Movies.</span>
+        </h2>
+
+        <p>
+            Fr. Movies is a personal movie discovery project
+            created for people who love meaningful stories,
+            beautiful cinematography and unforgettable cinema.
+            From Telugu classics to English masterpieces,
+            discover your next favourite film here.
+        </p>
+
+        <div class="about-stats">
+
+            <div>
+                <strong>60+</strong>
+                <span>Movies</span>
+            </div>
+
+            <div>
+                <strong>02</strong>
+                <span>Languages</span>
+            </div>
+
+            <div>
+                <strong>∞</strong>
+                <span>Stories</span>
+            </div>
+
+        </div>
+
+        <div class="copyright-note">
+
+            <p>
+                Movie information is provided for discovery and
+                educational purposes. Poster artwork on this website
+                is original and not official film artwork.
+            </p>
+
+        </div>
+
+    </section>
+
+
+    <!-- FOOTER -->
+
+    <footer class="footer">
+
+        <a href="#home" class="logo">
+            Fr.<span>Movies</span>
+        </a>
+
+        <p>
+            Made for the love of cinema.
+        </p>
+
+        <p class="footer-copy">
+            © 2026 Fr. Movies. Personal movie discovery project.
+        </p>
+
+    </footer>
+
+
+    <!-- MOVIE DETAILS MODAL -->
+
+    <div class="modal" id="movieModal" aria-hidden="true">
+
+        <div class="modal-backdrop" id="modalBackdrop"></div>
+
+        <div class="modal-container" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+
+            <button
+                class="modal-close"
+                id="modalClose"
+                aria-label="Close movie details"
+            >
+                ×
+            </button>
+
+            <div class="modal-content">
+
+                <div class="modal-poster" id="modalPoster">
+
+                    <span class="poster-number" id="modalNumber">
+                        01
+                    </span>
+
+                    <span class="poster-title" id="modalPosterTitle">
+                        MOVIE TITLE
+                    </span>
+
+                    <span class="poster-language" id="modalPosterLanguage">
+                        TELUGU CINEMA
+                    </span>
+
+                </div>
+
+
+                <div class="modal-info">
+
+                    <p class="eyebrow" id="modalCategory">
+                        CINEMA COLLECTION
+                    </p>
+
+                    <h2 id="modalTitle">
+                        Movie Title
+                    </h2>
+
+                    <div class="modal-meta" id="modalMeta"></div>
+
+                    <div class="modal-rating" id="modalRating"></div>
+
+                    <div class="genre-tags" id="modalGenres"></div>
+
+                    <h3>About the Movie</h3>
+
+                    <p id="modalOverview"></p>
+
+                    <div class="cast-details">
+
+                        <p>
+                            <strong>Director:</strong>
+                            <span id="modalDirector"></span>
+                        </p>
+
+                        <p>
+                            <strong>Cast:</strong>
+                            <span id="modalCast"></span>
+                        </p>
+
+                    </div>
+
+                    <div class="modal-actions">
+
+                        <a
+                            href="#"
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            id="trailerButton"
+                            class="primary-button"
+                        >
+                            ▶ Watch Trailer
+                        </a>
+
+                        <button
+                            class="secondary-button"
+                            id="modalDone"
+                        >
+                            Close
+                        </button>
+
+                    </div>
+
+                    <p class="trailer-note">
+                        Trailer links open YouTube search results.
+                        Fr. Movies does not host film videos.
+                    </p>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <!-- JAVASCRIPT -->
+
+    <script src="script.js"></script>
+
+</body>
+</html>
