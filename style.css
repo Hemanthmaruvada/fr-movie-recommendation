@@ -389,3 +389,113 @@ footer p {
     }
 }
 
+/* Clickable movie cards */
+
+.movie-card {
+    cursor: pointer;
+}
+
+.movie-card img {
+    transition: transform 0.3s ease;
+}
+
+.movie-card:hover img {
+    transform: scale(1.03);
+}
+
+/* Movie Details Modal */
+
+.movie-modal {
+    display: none;
+    position: fixed;
+    inset: 0;
+    z-index: 9999;
+    background: rgba(0,0,0,0.88);
+    justify-content: center;
+    align-items: center;
+    padding: 20px;
+    overflow-y: auto;
+}
+
+.movie-modal.active {
+    display: flex;
+}
+
+.modal-content {
+    background: #171717;
+    width: 100%;
+    max-width: 850px;
+    border-radius: 14px;
+    padding: 30px;
+    position: relative;
+    border: 1px solid #333;
+}
+
+.close-modal {
+    position: absolute;
+    top: 12px;
+    right: 18px;
+    background: transparent;
+    color: white;
+    border: none;
+    font-size: 35px;
+    cursor: pointer;
+}
+
+.modal-body {
+    display: flex;
+    gap: 30px;
+    align-items: flex-start;
+}
+
+.modal-body img {
+    width: 250px;
+    min-height: 320px;
+    object-fit: cover;
+    border-radius: 9px;
+    background: #222;
+}
+
+.modal-details {
+    flex: 1;
+    padding-top: 20px;
+}
+
+.modal-details h2 {
+    margin: 10px 0;
+    color: #e6a23c;
+}
+
+.modal-details h3 {
+    margin: 25px 0 10px;
+}
+
+.modal-details p {
+    color: #bbb;
+    line-height: 1.8;
+}
+
+#modalMeta {
+    margin: 12px 0;
+}
+
+@media(max-width: 600px) {
+    .modal-body {
+        flex-direction: column;
+        align-items: center;
+    }
+
+    .modal-body img {
+        width: 190px;
+        min-height: 260px;
+    }
+
+    .modal-content {
+        padding: 22px;
+    }
+
+    .modal-details {
+        padding-top: 10px;
+    }
+}
+
