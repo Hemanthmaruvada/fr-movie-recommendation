@@ -65,19 +65,32 @@ const grid = document.getElementById("movieGrid");
 
 const posterCache = new Map();
 
-async function fetchMoviePoster(movieName) {
-    if (posterCache.has(movieName)) {
-        return posterCache.get(movieName);
+
+
+// Movie information cache
+const movieInfoCache = new Map();
+
+const fallbackPoster =
+    "https://placehold.co/400x600/191919/e6a23c?text=Poster+Unavailable";
+
+// Fetch movie information from Wikipedia
+async function fetchMovieInfo(movie) {
+
+    if (movieInfoCache.has(movie.name)) {
+        return movieInfoCache.get(movie.name);
     }
 
     try {
         const params = new URLSearchParams({
             action: "query",
             generator: "search",
-            gsrsearch: movieName + " film",
+            gsrsearch: movie.name + " film",
             gsrnamespace: "0",
             gsrlimit: "5",
-            prop: "pageimages",
+            prop: "pageimages|extracts",
+            exintro: "1",
+            explaintext: "1",
+            piprop: "thumbnail",
             pithumbsize: "500",
             format: "json",
             origin: "*"
@@ -87,89 +100,225 @@ async function fetchMoviePoster(movieName) {
             "https://en.wikipedia.org/w/api.php?" + params
         );
 
+        if (!response.ok) {
+            throw new Error("Wikipedia API error");
+        }
+
         const data = await response.json();
 
         const pages = Object.values(data.query?.pages || {});
 
-        const posterPage = pages.find(
-            page => page.thumbnail?.source
-        );
+        const page = pages.find(p => p.thumbnail?.source && p.extract)
+            || pages.find(p => p.extract)
+            || pages[0];
 
-        const poster = posterPage?.thumbnail?.source || null;
+        const info = {
+            poster: page?.thumbnail?.source || fallbackPoster,
+            description: page?.extract ||
+                "Movie information is currently unavailable. Please try again later."
+        };
 
-        posterCache.set(movieName, poster);
+        movieInfoCache.set(movie.name, info);
 
-        return poster;
+        return info;
 
     } catch (error) {
-        console.error("Poster loading error:", movieName, error);
-        return null;
+        console.error("Movie information error:", error);
+
+        return {
+            poster: fallbackPoster,
+            description: "Unable to load movie information. Please try again later."
+        };
     }
 }
 
-function getPoster() {
-    return "https://placehold.co/400x600/191919/e6a23c?text=Movie+Poster";
-}
 
-async function displayMoviePosters(filteredMovies) {
-    const images = document.querySelectorAll(
-        ".movie-card img[data-movie]"
-    );
-
-    for (const img of images) {
-        const movieName = img.dataset.movie;
-
-        if (!filteredMovies.some(movie => movie.name === movieName)) {
-            continue;
-        }
-
-        const poster = await fetchMoviePoster(movieName);
-
-        if (poster && img.isConnected) {
-            img.src = poster;
-        }
-    }
-}
-
+// Display movies
 function displayMovies() {
+
     const search = document.getElementById("searchInput").value.toLowerCase();
     const language = document.getElementById("languageFilter").value;
     const genre = document.getElementById("genreFilter").value;
 
     const filtered = movies.filter(movie => {
+
         return movie.name.toLowerCase().includes(search) &&
             (language === "All" || movie.lang === language) &&
             (genre === "All" || movie.genre === genre);
+
     });
 
     document.getElementById("resultCount").textContent =
         `Showing ${filtered.length} movies`;
 
     if (filtered.length === 0) {
-        grid.innerHTML = "<p>No movies found. Try another search!</p>";
+        grid.innerHTML = "<p>No movies found!</p>";
         return;
     }
 
     grid.innerHTML = filtered.map(movie => `
-        <div class="movie-card">
+
+        <div class="movie-card" data-movie="${movie.name}">
+
             <img
-                src="${getPoster()}"
-                data-movie="${movie.name}"
-                alt="${movie.name} movie poster"
+                src="${fallbackPoster}"
+                data-poster="${movie.name}"
+                alt="${movie.name} poster"
                 loading="lazy"
             >
 
             <div class="movie-info">
+
                 <h3>${movie.name}</h3>
+
                 <p>${movie.lang} · ${movie.genre}</p>
+
                 <p>${movie.year}</p>
-                <div class="rating">★ ${movie.rating}/10</div>
+
+                <div class="rating">
+                    ★ ${movie.rating}/10
+                </div>
+
+                <p>Click to know more →</p>
+
             </div>
         </div>
+
     `).join("");
 
-    displayMoviePosters(filtered);
+    loadMoviePosters(filtered);
 }
+
+
+// Load movie posters in small batches
+async function loadMoviePosters(filtered) {
+
+    for (let i = 0; i < filtered.length; i += 5) {
+
+        const batch = filtered.slice(i, i + 5);
+
+        await Promise.all(batch.map(async movie => {
+
+            const info = await fetchMovieInfo(movie);
+
+            const img = [...document.querySelectorAll("[data-poster]")]
+                .find(el => el.dataset.poster === movie.name);
+
+            if (img && info.poster !== fallbackPoster) {
+                img.src = info.poster;
+            }
+
+        }));
+    }
+}
+
+
+// Movie details popup
+async function showMovieDetails(movieName) {
+
+    const movie = movies.find(m => m.name === movieName);
+
+    if (!movie) return;
+
+    const modal = document.getElementById("movieModal");
+
+    modal.classList.add("active");
+
+    document.getElementById("modalTitle").textContent = movie.name;
+
+    document.getElementById("modalMeta").textContent =
+        `${movie.year} | ${movie.lang} | ${movie.genre}`;
+
+    document.getElementById("modalRating").textContent =
+        `★ ${movie.rating}/10`;
+
+    document.getElementById("modalPoster").src = fallbackPoster;
+
+    document.getElementById("modalDescription").textContent =
+        "Loading movie information...";
+
+    const info = await fetchMovieInfo(movie);
+
+    // Don't update if another movie has been opened
+    if (!modal.classList.contains("active") ||
+        document.getElementById("modalTitle").textContent !== movie.name) {
+        return;
+    }
+
+    document.getElementById("modalPoster").src = info.poster;
+
+    document.getElementById("modalDescription").textContent =
+        info.description;
+}
+
+
+// Click movie card to open details
+grid.addEventListener("click", function(event) {
+
+    const card = event.target.closest(".movie-card");
+
+    if (card) {
+        showMovieDetails(card.dataset.movie);
+    }
+
+});
+
+
+// Close popup
+function closeMovieModal() {
+
+    document.getElementById("movieModal").classList.remove("active");
+
+}
+
+
+// Close when clicking outside popup
+document.getElementById("movieModal").addEventListener("click", function(event) {
+
+    if (event.target === this) {
+        closeMovieModal();
+    }
+
+});
+
+
+// Featured movie search
+function searchFeatured(name) {
+
+    document.getElementById("searchInput").value = name;
+
+    document.getElementById("languageFilter").value = "All";
+
+    document.getElementById("genreFilter").value = "All";
+
+    displayMovies();
+
+    document.getElementById("movies").scrollIntoView({
+        behavior: "smooth"
+    });
+
+}
+
+
+// Random movie recommendation
+function randomMovie() {
+
+    const movie = movies[Math.floor(Math.random() * movies.length)];
+
+    document.getElementById("randomResult").innerHTML = `
+        <h3>✦ ${movie.name}</h3>
+        <p>${movie.lang} | ${movie.genre} | ${movie.year}</p>
+        <p>★ ${movie.rating}/10</p>
+        <button onclick="showMovieDetails('${movie.name.replace(/'/g, "\\'")}')">
+            View Movie Details
+        </button>
+    `;
+
+}
+
+
+// Initial display
+displayMovies();
 
 // Load featured movie posters too
 async function loadFeaturedPosters() {
