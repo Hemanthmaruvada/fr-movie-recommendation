@@ -117,6 +117,36 @@
         © 2026 Fr. Movie Recommendation. Made for movie lovers.
     </p>
 </footer>
+    
+<!-- Movie Details Popup -->
+<div class="movie-modal" id="movieModal">
+    <div class="modal-content">
+        <button class="close-modal" onclick="closeMovieModal()">×</button>
+
+        <div class="modal-body">
+            <img id="modalPoster" src="" alt="Movie Poster">
+
+            <div class="modal-details">
+                <p class="section-label">MOVIE DETAILS</p>
+                <h2 id="modalTitle">Movie Name</h2>
+
+                <p id="modalMeta"></p>
+
+                <div class="rating" id="modalRating"></div>
+
+                <h3>About the Movie</h3>
+                <p id="modalDescription">
+                    Loading movie information...
+                </p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="script.js"></script>
+</body>
+</html>
+
 
 <script src="script.js"></script>
 </body>
