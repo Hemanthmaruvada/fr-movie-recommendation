@@ -62,10 +62,73 @@ const movies = [
 
 const grid = document.getElementById("movieGrid");
 
-function getPoster(movie) {
-    // Use a reliable poster search link as a fallback.
-    return movie.poster || "https://placehold.co/400x600/191919/e6a23c?text=" +
-        encodeURIComponent(movie.name);
+
+const posterCache = new Map();
+
+async function fetchMoviePoster(movieName) {
+    if (posterCache.has(movieName)) {
+        return posterCache.get(movieName);
+    }
+
+    try {
+        const params = new URLSearchParams({
+            action: "query",
+            generator: "search",
+            gsrsearch: movieName + " film",
+            gsrnamespace: "0",
+            gsrlimit: "5",
+            prop: "pageimages",
+            pithumbsize: "500",
+            format: "json",
+            origin: "*"
+        });
+
+        const response = await fetch(
+            "https://en.wikipedia.org/w/api.php?" + params
+        );
+
+        const data = await response.json();
+
+        const pages = Object.values(data.query?.pages || {});
+
+        const posterPage = pages.find(
+            page => page.thumbnail?.source
+        );
+
+        const poster = posterPage?.thumbnail?.source || null;
+
+        posterCache.set(movieName, poster);
+
+        return poster;
+
+    } catch (error) {
+        console.error("Poster loading error:", movieName, error);
+        return null;
+    }
+}
+
+function getPoster() {
+    return "https://placehold.co/400x600/191919/e6a23c?text=Movie+Poster";
+}
+
+async function displayMoviePosters(filteredMovies) {
+    const images = document.querySelectorAll(
+        ".movie-card img[data-movie]"
+    );
+
+    for (const img of images) {
+        const movieName = img.dataset.movie;
+
+        if (!filteredMovies.some(movie => movie.name === movieName)) {
+            continue;
+        }
+
+        const poster = await fetchMoviePoster(movieName);
+
+        if (poster && img.isConnected) {
+            img.src = poster;
+        }
+    }
 }
 
 function displayMovies() {
@@ -78,6 +141,57 @@ function displayMovies() {
             (language === "All" || movie.lang === language) &&
             (genre === "All" || movie.genre === genre);
     });
+
+    document.getElementById("resultCount").textContent =
+        `Showing ${filtered.length} movies`;
+
+    if (filtered.length === 0) {
+        grid.innerHTML = "<p>No movies found. Try another search!</p>";
+        return;
+    }
+
+    grid.innerHTML = filtered.map(movie => `
+        <div class="movie-card">
+            <img
+                src="${getPoster()}"
+                data-movie="${movie.name}"
+                alt="${movie.name} movie poster"
+                loading="lazy"
+            >
+
+            <div class="movie-info">
+                <h3>${movie.name}</h3>
+                <p>${movie.lang} · ${movie.genre}</p>
+                <p>${movie.year}</p>
+                <div class="rating">★ ${movie.rating}/10</div>
+            </div>
+        </div>
+    `).join("");
+
+    displayMoviePosters(filtered);
+}
+
+// Load featured movie posters too
+async function loadFeaturedPosters() {
+    const featured = [
+        { name: "Ee Nagaraniki Emaindi", selector: ".ene" },
+        { name: "Sapta Sagaradaache Ello", selector: ".sapta" },
+        { name: "Anand", selector: ".anand" },
+        { name: "Sri Anjaneyam", selector: ".anjaneyam" }
+    ];
+
+    for (const item of featured) {
+        const poster = await fetchMoviePoster(item.name);
+        const element = document.querySelector(item.selector);
+
+        if (poster && element) {
+            element.style.backgroundImage = `url("${poster}")`;
+        }
+    }
+}
+
+loadFeaturedPosters();
+
 
     document.getElementById("resultCount").textContent =
         `Showing ${filtered.length} movies`;
